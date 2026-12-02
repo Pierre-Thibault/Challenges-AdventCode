@@ -43,20 +43,40 @@ main :: proc() {
 		fmt.eprintfln("Not enough values: only %d value(s) found", entry_count)
 		os.exit(1)
 	}
-	most_used_product := get_product(sorted_slice[0].key, sorted_slice[1].key, sorted_slice[2].key)
+	most_used_ids := [3]int{sorted_slice[0].key, sorted_slice[1].key, sorted_slice[2].key}
+	most_used_product, most_used_ok := get_product(
+		most_used_ids[0],
+		most_used_ids[1],
+		most_used_ids[2],
+	)
+	if !most_used_ok {
+		fmt.eprintfln("The product of the three most used IDs %v overflows an int.", most_used_ids)
+		os.exit(1)
+	}
 	fmt.printfln("The multiplication result of three most used IDs is: %d", most_used_product)
-	least_used_product := get_product(
+
+	least_used_ids := [3]int {
 		sorted_slice[entry_count - 1].key,
 		sorted_slice[entry_count - 2].key,
 		sorted_slice[entry_count - 3].key,
+	}
+	least_used_product, least_used_ok := get_product(
+		least_used_ids[0],
+		least_used_ids[1],
+		least_used_ids[2],
 	)
+	if !least_used_ok {
+		fmt.eprintfln(
+			"The product of the three least used IDs %v overflows an int.",
+			least_used_ids,
+		)
+		os.exit(1)
+	}
 	fmt.printfln("The multiplication result of three least used IDs is: %d", least_used_product)
 }
 
 /*
-Returns the product of three integers.
-If the product overflows an `int`, prints an error to stderr and exits
-the program with status 1; the procedure does not return in that case.
+Returns the product of three integers, with overflow detection.
 
 Inputs:
 - value1: First factor.
@@ -64,23 +84,20 @@ Inputs:
 - value3: Third factor.
 
 Returns:
-- The product `value1 * value2 * value3`.
+- product: The product `value1 * value2 * value3`, or 0 on overflow.
+- ok: `false` if the product overflows an `int`.
 */
-get_product :: proc(value1: int, value2: int, value3: int) -> int {
-	product, product_overflow := intrinsics.overflow_mul(value1, value2)
-	if !product_overflow {
-		product, product_overflow = intrinsics.overflow_mul(product, value3)
+get_product :: proc(value1: int, value2: int, value3: int) -> (product: int, ok: bool) {
+	overflow: bool
+	product, overflow = intrinsics.overflow_mul(value1, value2)
+	if overflow {
+		return 0, false
 	}
-	if product_overflow {
-		fmt.eprintfln(
-			"The product of the three IDs (%d, %d, %d) overflows an int.",
-			value1,
-			value2,
-			value3,
-		)
-		os.exit(1)
+	product, overflow = intrinsics.overflow_mul(product, value3)
+	if overflow {
+		return 0, false
 	}
-	return product
+	return product, true
 }
 
 /*
