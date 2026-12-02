@@ -1,0 +1,16 @@
+diff --git a/src/server/inspections/compiler/utils.v b/src/server/inspections/compiler/utils.v
+--- a/src/server/inspections/compiler/utils.v
++++ b/src/server/inspections/compiler/utils.v
+@@ -63,7 +63,11 @@ fn exec_compiler_diagnostics(compiler_path string, uri lsp.DocumentUri, project_
+ 	is_script := filepath.ends_with('.vsh') || filepath.ends_with('.vv')
+
+ 	check_target := if is_script { filepath } else { project_root }
+-	res := os.execute('${compiler_path} -enable-globals -shared -check ${check_target}')
++	mut res := os.execute('${compiler_path} -enable-globals -shared -check ${check_target}')
++	// V 0.5 panics in the checker on some syntax errors: fall back to a parse-only check
++	if res.output.contains('V panic') {
++		res = os.execute('${compiler_path} -enable-globals -shared -check-syntax ${check_target}')
++	}
+
+ 	if res.exit_code == 0 {
+ 		return none

@@ -1,0 +1,6 @@
+# Project-local Helix config for V (merged with the built-in language definition)
+[[language]]
+name = "v"
+# `v fmt` reads source on stdin and writes the formatted code to stdout
+formatter = { command = "v", args = ["fmt"] }
+auto-format = true
