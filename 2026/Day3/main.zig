@@ -40,6 +40,12 @@ fn compareUsize(target: usize, item: usize) std.math.Order {
     return std.math.order(target, item);
 }
 
+/// True if there is a '#' at column `x` of row `y` (false if `y` is outside the grid).
+fn hasHash(grid: *const Grid, x: usize, y: usize) bool {
+    if (y >= grid.items.len) return false;
+    return std.sort.binarySearch(usize, grid.items[y].items, x, compareUsize) != null;
+}
+
 // Part 1
 
 fn getHorizontalSquareCount(grid: *const Grid) usize {
@@ -53,10 +59,7 @@ fn getHorizontalSquareCount(grid: *const Grid) usize {
                 if (y2 >= row_count) {
                     break;
                 }
-                const y2_row = grid.items[y2].items;
-                if (std.sort.binarySearch(usize, y2_row, x1, compareUsize) != null and
-                    std.sort.binarySearch(usize, y2_row, x2, compareUsize) != null)
-                {
+                if (hasHash(grid, x1, y2) and hasHash(grid, x2, y2)) {
                     square_count += 1;
                 }
             }
@@ -77,12 +80,9 @@ fn getInclinedSquareCount(grid: *const Grid) usize {
             for (1..@min(x1 + 1, row_count - y1)) |delta_y| {
                 for (1..row_count - y1 - delta_y) |delta_x| {
                     // Corners: A = (x1, y1), B = A + (dx, dy), C = B + (-dy, dx), D = A + (-dy, dx)
-                    const b_row = grid.items[y1 + delta_y].items;
-                    const c_row = grid.items[y1 + delta_y + delta_x].items;
-                    const d_row = grid.items[y1 + delta_x].items;
-                    if (std.sort.binarySearch(usize, b_row, x1 + delta_x, compareUsize) != null and
-                        std.sort.binarySearch(usize, c_row, x1 + delta_x - delta_y, compareUsize) != null and
-                        std.sort.binarySearch(usize, d_row, x1 - delta_y, compareUsize) != null)
+                    if (hasHash(grid, x1 + delta_x, y1 + delta_y) and
+                        hasHash(grid, x1 + delta_x - delta_y, y1 + delta_y + delta_x) and
+                        hasHash(grid, x1 - delta_y, y1 + delta_x))
                     {
                         square_count += 1;
                     }
