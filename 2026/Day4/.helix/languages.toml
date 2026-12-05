@@ -1,0 +1,14 @@
+# Lobster has no tree-sitter grammar nor language server.
+# The Python grammar is used as an approximation (indentation-based,
+# def/if/for/class/return keywords). Requires queries in
+# ~/.config/helix/runtime/queries/lobster/ that inherit from python.
+[[language]]
+name = "lobster"
+scope = "source.lobster"
+file-types = ["lobster"]
+grammar = "python"
+roots = ["flake.nix"]
+comment-token = "//"
+block-comment-tokens = { start = "/*", end = "*/" }
+indent = { tab-width = 4, unit = "    " }
+language-servers = ["hx-lsp", "scls", "typos"]
