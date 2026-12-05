@@ -5,12 +5,11 @@ let COLORS = ['r', 'o', 'y', 'g', 'b', 'v']
 let FILLER = "r"
 
 // Read a file and return its lines (without line terminators).
-// Prints an error and returns an empty list if the file cannot be read.
+// Exits with an error if the file cannot be read.
 def read_lines(path: string) -> [string]:
     let content = read_file(path)
     if not content:
-        print("Cannot read file: " + path)
-        return []
+        fatal_exit("Cannot read file: {path}")
     // "\n" terminates each line; "\r" is stripped to handle CRLF files.
     // Spaces are kept since they may be significant in puzzle input.
     return tokenize(content, "\n", "\r")
@@ -27,10 +26,12 @@ def get_minimal_program(pattern: string) -> string:
     for(pattern) c:
         if c != '?':
             if not (exists(COLORS) v: v == c):
-                fatal_exit("Invalid color \"{c}\" found in the pattern \"{pattern}\"")
-                // generate a parsing error
+                fatal_exit("Invalid color \"{unicode_to_string([c])}\" found in the pattern \"{pattern}\"")
             letter_set.set(c, true)
 
+    // Empty pattern (blank line or only '?'): assume a one-instruction program.
+    // The puzzle statement does not say what a blank line should give;
+    // all-'?' lines are known to count as 1 (accepted answer).
     if pattern == "":
         return FILLER
 
