@@ -67,4 +67,6 @@ def main() -> void:
     // Part two:
     let giant_barcode = concat_string(lines, "")
     print("The minimal number of instructions for the giant barcode is: {get_minimal_program(giant_barcode).length}")
+
+
 main()
