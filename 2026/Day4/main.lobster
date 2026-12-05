@@ -36,21 +36,17 @@ def get_minimal_program(pattern: string) -> string:
 
     for_range_incl(letter_set.get_keys().length, pattern.length) program_size:
         var program_ = repeat_string("?", program_size)
-        def find_program_() -> bool:
-            for_range(0, (pattern.length + program_size - 1) / program_size) group:
-                for_range(0, program_size) program_offset:
-                    let pattern_index = group * program_size + program_offset
-                    if pattern_index == pattern.length:
-                        return true
-                    let pattern_color = pattern[pattern_index]
-                    let program_color = program_[program_offset]
-                    if program_color == '?':
-                        if pattern_color != '?':
-                            program_ = "{substring(program_, 0, program_offset)}{unicode_to_string([pattern_color])}{substring(program_, program_offset + 1, -1)}"
-                    elif pattern_color != '?' and pattern_color != program_color:
-                        return false
-            return true
-        if find_program_():
+        var found = true
+        for(pattern) pattern_color, pattern_index:
+            let program_offset = pattern_index % program_size
+            let program_color = program_[program_offset]
+            if program_color == '?':
+                if pattern_color != '?':
+                    program_ = "{substring(program_, 0, program_offset)}{unicode_to_string([pattern_color])}{substring(program_, program_offset + 1, -1)}"
+            elif pattern_color != '?' and pattern_color != program_color:
+                found = false
+                break
+        if found:
             return program_  // program_ may still contain some '?', but we only use its length
     fatal_exit("Cannot find the program for \"{pattern}\"")
 
